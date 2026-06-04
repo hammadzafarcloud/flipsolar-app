@@ -1,0 +1,33 @@
+name: Build APK
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Setup Node
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          
+      - name: Install Bubblewrap
+        run: npm install -g @bubblewrap/cli
+        
+      - name: Setup Java
+        uses: actions/setup-java@v3
+        with:
+          java-version: '11'
+          distribution: 'temurin'
+          
+      - name: Init and Build
+        run: |
+          mkdir app && cd app
+          echo "" | bubblewrap init --manifest https://flipsolarcare.lovable.app/manifest.json --skip-pwa-validation
+          bubblewrap build --skipSigning
+          
+      - name: Upload APK
+        uses: actions/upload-artifact@v3
+        with:
+          name: app-apk
+          path: app/app-release-unsigned.apk
